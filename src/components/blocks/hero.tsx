@@ -7,7 +7,7 @@ export const Hero = ({
 }: BlockInstance<"hero">["props"]) => {
   return (
     <section className="mx-auto py-20 px-4 sm:px-8 bg-secondary">
-      <div className="space-y-4 text-center">
+      <div className="space-y-4 text-center max-w-6xl mx-auto">
         <h1 className="text-4xl font-bold text-gray-800 md:text-5xl" dangerouslySetInnerHTML={{ __html: title }}/>
         <p className="mx-auto max-w-xl leading-relaxed text-gray-500">
           {subtitle}

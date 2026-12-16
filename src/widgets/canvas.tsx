@@ -1,32 +1,21 @@
-import type { BlockPropsMap } from "@/types"
-import { useState } from "react"
+import { cn } from "cn"
 import { useDroppable } from "@dnd-kit/react"
 import { useBuilderStore } from "@/store"
-import { Hero } from "@/components/hero"
-import { Cta } from "@/components/cta"
-import { cn } from "cn"
-import { GroupButtonActions } from "@/components/group-button-actions"
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
-import { Button } from "@/components/ui/button"
+import { useShallow } from "zustand/react/shallow"
+
+import { BlockItem } from "@/components/block-item"
+import { EditingSheet } from "@/components/editing-sheet"
 
 export const Canvas = ({ id }: { id: string }) => {
-  const [currentEdit, setCurrentEdit] = useState<string | null>(null)
-  const blocks = useBuilderStore((state) => state.blocks)
-  const removeBlock = useBuilderStore((state) => state.removeBlock)
-  const updateBlockProps = useBuilderStore((state) => state.updateBlockProps)
+  const blocksIds = useBuilderStore(
+    useShallow((state) => state.blocks.map((b) => b.id))
+  )
 
   const { ref, isDropTarget } = useDroppable({
     id,
   })
+
+  console.log("Canvas render")
 
   return (
     <div className="flex h-full w-full flex-col items-stretch gap-4 overflow-auto p-6">
@@ -47,53 +36,11 @@ export const Canvas = ({ id }: { id: string }) => {
           }
         )}
       >
-        {blocks.map((block) => {
-          switch (block.type) {
-            case "hero": {
-              const props: BlockPropsMap["hero"] = block.props
-              return (
-                <GroupButtonActions
-                  key={block.id}
-                  remove={() => removeBlock(block.id)}
-                  update={() => setCurrentEdit(block.id)}
-                >
-                  <Hero {...props} />
-                </GroupButtonActions>
-              )
-            }
-            case "cta": {
-              const props: BlockPropsMap["cta"] = block.props
-              return (
-                <GroupButtonActions
-                  key={block.id}
-                  remove={() => removeBlock(block.id)}
-                  update={() => setCurrentEdit(block.id)}
-                >
-                  <Cta {...props} />
-                </GroupButtonActions>
-              )
-            }
-            default:
-              return null
-          }
-        })}
+        {blocksIds.map((id) => (
+          <BlockItem key={id} id={id} />
+        ))}
       </div>
-      <Sheet open={currentEdit !== null} onOpenChange={(open) => !open && setCurrentEdit(null)}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>Edit profile</SheetTitle>
-            <SheetDescription>
-              Make changes to your profile here. Click save when you&apos;re
-              done.
-            </SheetDescription>
-          </SheetHeader>
-
-          <SheetFooter>
-            <Button type="submit">Save changes</Button>
-            <SheetClose render={<Button variant="outline">Close</Button>} />
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+      <EditingSheet />
     </div>
   )
 }

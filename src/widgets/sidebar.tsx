@@ -1,22 +1,4 @@
 import type { JSX } from "react"
-import { useDraggable, DragOverlay } from "@dnd-kit/react"
-
-export const Dragable = ({ id, data, children }: { id: string, data: Record<string, string>, children: JSX.Element }) => {
-  const { ref } = useDraggable({
-    id,
-    data,
-  })
-
-  return (
-    <div className="border rounded-xl overflow-hidden cursor-pointer mb-4 relative">
-      <button ref={ref} className="absolute inset-0 cursor-pointer"></button>
-      {children}
-      <DragOverlay dropAnimation={null}>
-        {children}
-      </DragOverlay>
-    </div>
-  )
-}
 
 export const Sidebar = ({ children }: { children: JSX.Element[] }) => {
   return (

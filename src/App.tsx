@@ -1,44 +1,64 @@
-import type { DragEndEvent } from '@dnd-kit/react';
-import { DragDropProvider } from '@dnd-kit/react';
-import { Canvas, Sidebar } from "./widgets"
-import { Dragable } from './widgets';
-import { useBuilderStore } from './store';
-import { Hero } from './components/hero';
-import { Cta } from './components/cta';
-import { BlockThumbnail } from './components/block-thumbnail';
+import type { DragEndEvent } from "@dnd-kit/react"
+import { DroppedBlockSchema } from "./types"
+import { DragDropProvider } from "@dnd-kit/react"
+import { useBuilderStore } from "./store"
 
-type DraggedItem = {
-  title: string;
-  description: string;
-};
+import { Dragable } from "@/components/dragable-component"
+import { Hero, Cta } from "@/components/blocks/"
+import { BlockThumbnail } from "@/components/block-thumbnail"
+import { Canvas, Sidebar } from "./widgets"
 
 export function App() {
-  const addBlock = useBuilderStore((state) => state.addBlock);
+  const addBlock = useBuilderStore((state) => state.addBlock)
 
   return (
-    <main className="w-full h-svh bg-background grid grid-cols-12 place-content-stretch">
+    <main className="grid h-svh w-full grid-cols-12 place-content-stretch bg-background">
       <h1 className="sr-only">Page builder</h1>
-      <DragDropProvider onDragEnd={(e: DragEndEvent) => {
-        if (e?.canceled) return
+      <DragDropProvider
+        onDragEnd={(e: DragEndEvent) => {
+          if (e?.canceled) return
 
-        const active = e.operation.target?.id as string;
+          const active = e.operation.target?.id as string
 
-        if (active !== 'canvas') return
+          if (active !== "canvas") return
 
-        const droppedItemId = e?.operation.source?.id as string;
-        const droppedItem = e?.operation.source?.data as DraggedItem;
-        if (droppedItem && droppedItemId) {
-          addBlock(droppedItemId) // Добавляем блок типа 'hero' при успешном дропе
-        }
-      }}>
+          const result = DroppedBlockSchema.safeParse({
+            type: e?.operation.source?.id,
+            props: e?.operation.source?.data,
+          })
+
+          if (!result.success) return
+
+          addBlock(result.data)
+        }}
+      >
         <aside className="col-span-2 border-r">
           <Sidebar>
-            <Dragable id="hero" data={{ title: 'Hero', description: 'A hero section with title, subtitle, and button' }}>
+            <Dragable
+              type="hero"
+              props={{
+                title: "Build and scale up your startup with the best tools",
+                subtitle:
+                  "Sed ut perspiciatis unde omnis iste natus voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae.",
+                buttonText: "Click Me",
+              }}
+            >
               <BlockThumbnail>
-                <Hero title="Hero Title" subtitle="Hero Subtitle" buttonText="Click Me" />
+                <Hero
+                  title="Build the future with us"
+                  subtitle="Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident."
+                  buttonText="Get started"
+                />
               </BlockThumbnail>
             </Dragable>
-            <Dragable id="cta" data={{ title: 'CTA', description: 'A call-to-action section with heading and email input' }}>
+            <Dragable
+              type="cta"
+              props={{
+                title: "Build the future with us",
+                description:
+                  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proidentt",
+              }}
+            >
               <BlockThumbnail>
                 <Cta title="CTA Heading" description="Enter your email" />
               </BlockThumbnail>
