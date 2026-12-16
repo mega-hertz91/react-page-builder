@@ -31,7 +31,7 @@ export function App() {
           addBlock(droppedItemId) // Добавляем блок типа 'hero' при успешном дропе
         }
       }}>
-        <aside className="col-span-3 border-r">
+        <aside className="col-span-2 border-r">
           <Sidebar>
             <Dragable id="hero" data={{ title: 'Hero', description: 'A hero section with title, subtitle, and button' }}>
               <BlockThumbnail>
@@ -40,12 +40,12 @@ export function App() {
             </Dragable>
             <Dragable id="cta" data={{ title: 'CTA', description: 'A call-to-action section with heading and email input' }}>
               <BlockThumbnail>
-                <Cta heading="CTA Heading" emailPlaceholder="Enter your email" />
+                <Cta title="CTA Heading" description="Enter your email" />
               </BlockThumbnail>
             </Dragable>
           </Sidebar>
         </aside>
-        <section className="col-span-9">
+        <section className="col-span-10">
           <h2 className="sr-only">My dashboard</h2>
           <Canvas id="canvas" />
         </section>

@@ -1,7 +1,7 @@
 import type { BlockPropsMap, BlockType, PageBlock } from '@/types/';
 import { create } from 'zustand';
 
-interface BuilderState {
+export interface BuilderState {
   blocks: PageBlock[];
   selectedBlockId: string | null;
 
@@ -19,13 +19,13 @@ interface BuilderState {
 // Реестр дефолтных значений (TS заставит заполнить все ключи из BlockPropsMap)
 export const DEFAULT_BLOCK_PROPS: BlockPropsMap = {
   hero: {
-    title: 'Заголовок Hero',
-    subtitle: 'Подзаголовок',
+    title: 'Optimize your website for Search engine',
+    subtitle: 'It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum',
     buttonText: 'Начать',
   },
   cta: {
-    heading: 'Оставьте заявку',
-    emailPlaceholder: 'email@example.com',
+    title: 'Оставьте заявку',
+    description: 'Введите ваш email для получения дополнительной информации',
   },
 };
 
@@ -60,6 +60,8 @@ export const useBuilderStore = create<BuilderState>((set) => ({
     })),
 
   moveBlock: (activeId, overId) => { /* логика arrayMove */ },
-  removeBlock: (id) =>
-    set((state) => ({ blocks: state.blocks.filter((b) => b.id !== id) })),
+  removeBlock: (id) => {
+    console.log(id)
+    set((state) => ({ blocks: state.blocks.filter((b) => b.id !== id) }))
+  },
 }));

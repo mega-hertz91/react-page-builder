@@ -9,8 +9,8 @@ interface BlockThumbnailProps {
 
 export function BlockThumbnail({
   children,
-  desktopWidth = 1200,
-  thumbnailWidth = 340,
+  desktopWidth = 760,
+  thumbnailWidth = 240,
   aspectRatio = 16 / 9,
 }: BlockThumbnailProps) {
   // Вычисляем коэффициент сжатия (260 / 1200 = 0.216)

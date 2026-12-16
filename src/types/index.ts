@@ -1,3 +1,9 @@
+/**
+ * ==================================================================================
+ * Block collection types
+ * ===================================================================================
+ */
+
 // 1. Описываем пропсы каждого конкретного блока
 export interface HeroProps {
   title: string;
@@ -6,8 +12,8 @@ export interface HeroProps {
 }
 
 export interface CtaProps {
-  heading: string;
-  emailPlaceholder: string;
+  title: string;
+  description: string;
 }
 
 // 2. Единая карта всех блоков (Single Source of Truth)
