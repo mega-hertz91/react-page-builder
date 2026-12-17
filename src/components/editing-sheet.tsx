@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { useBuilderStore } from "@/store";
-import { BLOCK_PROPS_SCHEMAS, type PageBlock } from "@/types";
 import {
   Sheet,
   SheetClose,
@@ -11,86 +9,39 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Form } from "@/components/form";
+
+const id = "editing-sheet-form";
 
 export const EditingSheet = () => {
   const selectedBlockId = useBuilderStore((state) => state.selectedBlockId);
   const setSelectedBlockId = useBuilderStore((state) => state.setSelectedBlockId);
+  const selectedBlock = useBuilderStore((state) => state.blocks.find((block) => block.id === selectedBlockId));
   const updateBlockProps = useBuilderStore((state) => state.updateBlockProps);
-  const blockData = useBuilderStore((state) =>
-    state.blocks.find((b) => b.id === selectedBlockId)
-  );
-
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>, block: PageBlock) => {
-    e.preventDefault();
-    setError(null);
-
-    // 1. Собираем сырые данные с границы (HTML-форма -> unknown)
-    const formData = new FormData(e.currentTarget);
-    const rawValues = Object.fromEntries(formData.entries());
-
-    // 2. Валидируем через Zod-схему конкретного блока
-    const schema = BLOCK_PROPS_SCHEMAS[block.type];
-    const result = schema.safeParse(rawValues);
-
-    if (!result.success) {
-      setError(result.error.issues[0]?.message ?? "Ошибка валидации");
-      return;
-    }
-
-    // 3. Данные прошли таможню — обновляем стор и закрываем панель
-    updateBlockProps(block.id, block.type, result.data);
-    setSelectedBlockId(null);
-  };
 
   return (
     <Sheet
-      open={!!blockData}
+      open={!!selectedBlockId}
       onOpenChange={(open) => {
         if (!open) {
-          setError(null);
           setSelectedBlockId(null);
         }
       }}
     >
       <SheetContent>
-        {blockData && (
-          <form
-            key={blockData.id}
-            onSubmit={(e) => handleSubmit(e, blockData)}
-            className="flex h-full flex-col justify-between"
-          >
-            <div>
-              <SheetHeader>
-                <SheetTitle>Редактирование: {blockData.type.toUpperCase()}</SheetTitle>
-                <SheetDescription>ID: {blockData.id}</SheetDescription>
-              </SheetHeader>
-
-              {/* Сужаем Discriminated Union через switch — TS сам подскажет поля! */}
-              <div className="space-y-4 p-6">
-                {blockData.type === "hero" && (
-                  <>
-                    <Input name="title" defaultValue={blockData.props.title} placeholder="Заголовок" />
-                    <Input name="subtitle" defaultValue={blockData.props.subtitle} placeholder="Подзаголовок" />
-                    <Input name="buttonText" defaultValue={blockData.props.buttonText} placeholder="Текст кнопки" />
-                  </>
-                )}
-
-                {blockData.type === "cta" && (
-                  <>
-                    <Input name="title" defaultValue={blockData.props.title} placeholder="Заголовок" />
-                    <Input name="description" defaultValue={blockData.props.description} placeholder="Описание" />
-                  </>
-                )}
-
-                {error && <p className="text-sm text-red-500">{error}</p>}
-              </div>
+        {selectedBlockId && selectedBlock && (
+          <>
+            <SheetHeader>
+              <SheetTitle>Редактирование блока</SheetTitle>
+              <SheetDescription>ID: {selectedBlockId}</SheetDescription>
+            </SheetHeader>
+            <div className="p-6">
+              <Form block={selectedBlock} id={id} onSubmitForm={(data) => {
+                updateBlockProps(selectedBlockId, selectedBlock.type, data)
+              }} />
             </div>
-
             <SheetFooter>
-              <Button type="submit" className="cursor-pointer">
+              <Button type="submit" className="cursor-pointer" form={id}>
                 Save changes
               </Button>
               <SheetClose
@@ -101,9 +52,9 @@ export const EditingSheet = () => {
                 }
               />
             </SheetFooter>
-          </form>
+          </>
         )}
       </SheetContent>
     </Sheet>
-  );
+  )
 };

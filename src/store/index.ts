@@ -44,8 +44,10 @@ export const useBuilderStore = create<BuilderState>((set) => ({
       blocks: state.blocks.map((block) =>
         block.id === id && block.type === type
           ? ({ ...block, props: newProps } as Extract<PageBlock, { type: T }>)
-          : block
+          : block,
+
       ),
+      selectedBlockId: null,
     })),
 
   setSelectedBlockId: (id) => set({ selectedBlockId: id }),

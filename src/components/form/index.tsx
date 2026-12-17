@@ -1,39 +1,58 @@
-import z from "zod"
-// import { useMemo } from "react"
+import {
+  type BlockType,
+  type BlockInstance,
+  type BlockProps,
+} from "@/types";
+import { BLOCK_PROPS_SCHEMAS } from "@/types/schema";
+
+import { useMemo } from "react"
 import { useForm, FormProvider } from "react-hook-form"
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FieldGroup } from "@/components/ui/field"
 import { InputText, InputCheckBox, InputTextArea } from "./fields"
-import { type BlockType, BlockPropsSchema } from "@/types"
+import { getFormFields } from "@/lib/utils";
 
-type FormValues = z.infer<typeof BlockPropsSchema>
 
-export const Form = ({ type }: { type: BlockType }) => {
-  const formMethods = useForm({
-    mode: "onSubmit",
-    resolver: zodResolver(BlockPropsSchema),
+type FormProps<T extends BlockType> = {
+  id: BlockInstance<T>["id"]
+  block: BlockInstance<T>,
+  onSubmitForm?: (data: BlockProps<T>) => void
+}
+
+export const Form = <T extends BlockType>({ block, id, onSubmitForm }: FormProps<T>) => {
+  const schema = BLOCK_PROPS_SCHEMAS[block.type]
+
+  const formMethods = useForm<BlockProps<T>>({
+    mode: "onChange",
+    resolver: zodResolver(schema as any),
+    defaultValues: block.props as any,
   })
 
-  // const activeSchema = useMemo(() => {
-  //     return BlockPropsSchema.options.find(
-  //       (option) => option.shape.type.value === type
-  //     )
-  // }, [type])
+  const formFileds = useMemo(() => {
+    return getFormFields(schema)
+  }, [schema])
 
-  const onSubmit = (data: FormValues) => {
-    console.log(data)
+  const onSubmit = (data: BlockProps<T>) => {
+    onSubmitForm?.(data)
   }
 
   return (
     <FormProvider {...formMethods}>
-      <form onSubmit={formMethods.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={formMethods.handleSubmit(onSubmit)} className="space-y-4" id={id}>
         <FieldGroup>
-          <InputText name="title" placeholder="Enter text" label="Title" />
-          <InputCheckBox name="checkbox" label="Checkbox" />
-          <InputTextArea name="textarea" placeholder="Enter text" label="Textarea" />
+          {formFileds.map((field) => {
+            switch (field.type) {
+              case "text":
+                return <InputText key={field.name} field={field} />
+              case "checkbox":
+                return <InputCheckBox key={field.name} field={field} />
+              case "textarea":
+                return <InputTextArea key={field.name} field={field} />
+              default:
+                return null
+            }
+          })}
         </FieldGroup>
-
-        <button type="submit">Submit</button>
       </form>
     </FormProvider>
   )

@@ -1,5 +1,6 @@
 import { memo } from "react"
-import { type BlockPropsMap, BLOCK_COMPONENTS } from "@/types"
+import { type BlockPropsMap } from "@/types"
+import { BLOCK_COMPONENTS } from "@/types/schema"
 import { GroupButtonActions } from "@/components/group-button-actions"
 import { useBuilderStore } from "@/store"
 
@@ -14,6 +15,8 @@ const renderBlock = <K extends keyof BlockPropsMap>(block: {
 
   return <Component {...block.props} />
 }
+
+
 
 export const BlockItem = memo(({ id }: { id: string }) => {
   const block = useBuilderStore(

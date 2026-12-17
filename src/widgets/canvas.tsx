@@ -15,8 +15,6 @@ export const Canvas = ({ id }: { id: string }) => {
     id,
   })
 
-  console.log("Canvas render")
-
   return (
     <div className="flex h-full w-full flex-col items-stretch gap-4 overflow-auto p-6">
       <header className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">

@@ -1,10 +1,10 @@
 import type { DragEndEvent } from "@dnd-kit/react"
-import { DroppedBlockSchema } from "./types"
+import { DroppedBlockSchema } from "@/types/schema"
 import { DragDropProvider } from "@dnd-kit/react"
 import { useBuilderStore } from "./store"
 
 import { Dragable } from "@/components/dragable-component"
-import { Hero, Cta } from "@/components/blocks/"
+import { Hero, Cta, Testimonial } from "@/components/blocks/"
 import { BlockThumbnail } from "@/components/block-thumbnail"
 import { Canvas, Sidebar } from "./widgets"
 
@@ -61,6 +61,21 @@ export function App() {
             >
               <BlockThumbnail>
                 <Cta title="CTA Heading" description="Enter your email" />
+              </BlockThumbnail>
+            </Dragable>
+            <Dragable
+              type="testimonial"
+              props={{
+                title: "Build the future with us",
+                description:
+                  "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proidentt",
+                avatar: "https://api.uifaces.co/our-content/donated/xZ4wg2Xj.jpg",
+                name: "John Doe",
+                position: "CEO, Company",
+              }}
+            >
+              <BlockThumbnail>
+                <Testimonial title="Build the future with us" description="Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proidentt" avatar="https://api.uifaces.co/our-content/donated/xZ4wg2Xj.jpg" name="John Doe" position="CEO, Company" />
               </BlockThumbnail>
             </Dragable>
           </Sidebar>

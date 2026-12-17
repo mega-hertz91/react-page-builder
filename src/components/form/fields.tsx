@@ -1,4 +1,4 @@
-import type { InputProps } from '@/types'
+import type { FormFieldType } from '@/types'
 import { useFormContext } from "react-hook-form"
 
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -6,7 +6,12 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 
-export const InputText = ({ name, placeholder, label, type = "text" }: InputProps) => {
+type InputProps = {
+  field: FormFieldType
+}
+
+export const InputText = ({ field }: InputProps) => {
+  const { name, placeholder, label, type } = field
   const { register, formState } = useFormContext()
 
   return (
@@ -17,13 +22,14 @@ export const InputText = ({ name, placeholder, label, type = "text" }: InputProp
         id={name}
         type={type}
         placeholder={placeholder}
-        aria-invalid={formState.errors.text ? "true" : "false"}
+        aria-invalid={formState.errors[name] ? "true" : "false"}
       />
     </Field>
   )
 }
 
-export const InputCheckBox = ({ name, label }: InputProps) => {
+export const InputCheckBox = ({ field }: InputProps) => {
+  const { name, label } = field
   const { register, formState } = useFormContext()
 
   return (
@@ -31,14 +37,15 @@ export const InputCheckBox = ({ name, label }: InputProps) => {
       <Checkbox
         {...register(name)}
         id={name}
-        aria-invalid={formState.errors.checkbox ? "true" : "false"}
+        aria-invalid={formState.errors[name] ? "true" : "false"}
       />
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
     </Field>
   )
 }
 
-export const InputTextArea = ({ name, placeholder, label }: InputProps) => {
+export const InputTextArea = ({ field }: InputProps) => {
+  const { name, placeholder, label } = field
   const { register, formState } = useFormContext()
 
   return (
@@ -48,7 +55,7 @@ export const InputTextArea = ({ name, placeholder, label }: InputProps) => {
         {...register(name)}
         name={name}
         placeholder={placeholder}
-        aria-invalid={formState.errors.textarea ? "true" : "false"}
+        aria-invalid={formState.errors[name] ? "true" : "false"}
       />
     </Field>
   )
